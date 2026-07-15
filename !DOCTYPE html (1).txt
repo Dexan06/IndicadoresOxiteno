@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard Logística | Oxiteno</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f2f6;color:#1a1a2e;height:100vh;overflow:hidden}
+#up{display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg,#0d1b4f,#1a3a8a,#1565c0)}
+.uc{background:#fff;border-radius:20px;padding:38px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.35);max-width:520px;width:92%}
+.uc h1{font-size:23px;color:#1a237e;margin:10px 0 4px;font-weight:700}.uc>p{color:#777;font-size:13px;margin-bottom:22px}
+.uz{border:2px dashed #1565c0;border-radius:12px;padding:28px;cursor:pointer;transition:.2s;background:#f8f9ff}
+.uz:hover{background:#e8eeff}.uz .ico{font-size:34px;margin-bottom:7px}
+.uz h3{color:#1565c0;margin-bottom:4px;font-size:14px}.uz p{font-size:11px;color:#aaa}
+#fi2{display:none}
+.ub{margin-top:14px;background:#1565c0;color:#fff;border:none;padding:10px 22px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;width:100%}.ub:hover{background:#0d47a1}
+.db{margin-top:8px;background:transparent;color:#1565c0;border:2px solid #1565c0;padding:9px 22px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;width:100%}.db:hover{background:#e8eeff}
+.ldr{display:none;position:fixed;inset:0;background:rgba(255,255,255,.88);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.ldr.on{display:flex}
+.sp{width:42px;height:42px;border:4px solid #e0e0e0;border-top-color:#1565c0;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#app{display:none;height:100vh;flex-direction:row}
+.sb{width:204px;background:#0f1f5c;color:#fff;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-logo{padding:14px 15px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo .brand{font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px}
+.sb-logo .sub{font-size:9px;color:rgba(255,255,255,.42);margin-top:3px;letter-spacing:.5px}
+.sb-nav{flex:1;padding:8px 0}
+.nsc{padding:8px 14px 2px;font-size:8.5px;font-weight:700;color:rgba(255,255,255,.32);text-transform:uppercase;letter-spacing:1.2px}
+.nit{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;transition:.12s;font-size:11.5px;color:rgba(255,255,255,.68);border-left:3px solid transparent}
+.nit:hover{background:rgba(255,255,255,.07)}.nit.active{background:rgba(255,255,255,.13);color:#fff;border-left-color:#64b5f6;font-weight:600}
+.nit .ic{width:14px;text-align:center;font-size:13px}
+.sb-foot{padding:7px 14px;border-top:1px solid rgba(255,255,255,.1);font-size:9px;color:rgba(255,255,255,.28)}
+.mn{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tb2{background:#fff;padding:0 18px;height:48px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px rgba(0,0,0,.09);flex-shrink:0}
+.tb2-t{font-size:13.5px;font-weight:700;color:#1a237e}
+.tb2-i{display:flex;gap:7px;align-items:center;font-size:10.5px;color:#666;flex-wrap:wrap}
+.tbg{background:#e8f5e9;color:#1b5e20;padding:2px 8px;border-radius:8px;font-weight:600;font-size:10px}
+.tbg.b{background:#e3f2fd;color:#0d47a1;cursor:pointer}
+.gfb{background:#fff;padding:6px 18px;border-bottom:1px solid #e0e0e0;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;flex-shrink:0}
+.qfw{background:#fff;padding:0 18px;border-bottom:2px solid #c5d5f0;flex-shrink:0;display:none}
+.qfh{display:flex;align-items:center;gap:7px;padding:6px 0 0;font-size:9px;font-weight:700;color:#1565c0;text-transform:uppercase;letter-spacing:.6px}
+.qfbg{background:#e3f2fd;color:#1565c0;padding:1px 7px;border-radius:7px;font-size:9.5px;font-weight:700}
+.qfb{background:#f4f7ff;border:1px solid #d0dcf5;border-radius:7px;padding:6px 12px;margin:6px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:2px}
+.fg label{font-size:8.5px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px}
+.fs,.qfs{border:1px solid #ddd;border-radius:5px;padding:4px 6px;font-size:10.5px;color:#333;background:#fff;cursor:pointer;min-width:88px}
+.fs:focus,.qfs:focus{outline:none;border-color:#1565c0}.qfs{border-color:#b0c4e8}
+.fin{border:1px solid #ddd;border-radius:5px;padding:4px 6px;font-size:10.5px;color:#333;width:95px}.fin:focus{outline:none;border-color:#1565c0}
+.fbt{background:#1565c0;color:#fff;border:none;padding:5px 11px;border-radius:5px;font-size:10.5px;font-weight:600;cursor:pointer}
+.fbt.cl{background:#e0e0e0;color:#444}.fbt.qcl{background:#d0dcf5;color:#1a237e}
+.qat{display:none;background:#1565c0;color:#fff;padding:1px 8px;border-radius:7px;font-size:9px;font-weight:700;margin-left:auto}
+.qfa2{border-color:#1565c0!important}
+/* Layout */
+.ca{flex:1;overflow-y:auto;padding:14px 18px;background:#f0f2f6}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:16px}
+.kc{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 5px rgba(0,0,0,.07);border-top:4px solid #1565c0;transition:.18s}
+.kc:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.kc.r{border-top-color:#e53935}.kc.g{border-top-color:#43a047}.kc.o{border-top-color:#fb8c00}
+.kc.p{border-top-color:#8e24aa}.kc.t{border-top-color:#00897b}
+.kl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#999;margin-bottom:5px}
+.kv{font-size:23px;font-weight:700;color:#1a237e;line-height:1}
+.ks{font-size:10px;color:#aaa;margin-top:3px}
+.sc{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 5px rgba(0,0,0,.07);margin-bottom:14px}
+.st{font-size:12.5px;font-weight:700;color:#1a237e;margin-bottom:11px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.st .tg{background:#e3f2fd;color:#1565c0;padding:1px 8px;border-radius:9px;font-size:10px;font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.cc{position:relative;height:230px}.cc canvas{max-height:230px}
+.dt{width:100%;border-collapse:collapse;font-size:11.5px}
+.dt th{background:#f5f7ff;color:#1a237e;font-weight:700;padding:7px 9px;text-align:left;border-bottom:2px solid #e0e0e0;font-size:10px;text-transform:uppercase;letter-spacing:.3px}
+.dt td{padding:6px 9px;border-bottom:1px solid #f0f0f0;color:#333}
+.dt tr:hover td{background:#f8f9ff}.dt tr:last-child td{border-bottom:none}
+.bf{padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700}
+.bf.cu{background:#e3f2fd;color:#0d47a1}.bf.pa{background:#f3e5f5;color:#6a1b9a}
+.bf.ca{background:#e8f5e9;color:#1b5e20}
+.up{color:#e53935;font-weight:600}.dn{color:#43a047;font-weight:600}.nt{color:#888}
+.ins{background:#e8f4fd;border-radius:9px;padding:11px;border-left:4px solid #1565c0;margin-bottom:11px}
+.ins.w{background:#fff8e1;border-left-color:#fb8c00}.ins.cr{background:#ffebee;border-left-color:#e53935}
+.ins.gd{background:#e8f5e9;border-left-color:#43a047}
+.ins-t{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;color:#555}
+.ins-b{font-size:11.5px;line-height:1.55;color:#444}
+.tnv{display:flex;gap:2px;margin-bottom:14px;border-bottom:2px solid #e0e0e0}
+.tbt{padding:7px 13px;font-size:11.5px;font-weight:600;color:#777;cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.12s}
+.tbt:hover{color:#1565c0}.tbt.active{color:#1565c0;border-bottom-color:#1565c0}
+.ri{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f0f0}.ri:last-child{border-bottom:none}
+.rn{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.rn.g{background:#fff8e1;color:#f57f17}.rn.s{background:#f5f5f5;color:#616161}
+.rn.b{background:#fbe9e7;color:#bf360c}.rn.o{background:#f0f0f0;color:#999}
+.rnm{flex:1;font-size:11.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb{width:65px;height:4px;background:#f0f0f0;border-radius:3px;overflow:hidden;flex-shrink:0}
+.rb-f{height:100%;border-radius:3px}
+.rvl{font-size:12px;font-weight:700;color:#1a237e;min-width:24px;text-align:right}
+.ht{width:100%;border-collapse:collapse;font-size:10.5px}
+.ht th{background:#f5f7ff;color:#1a237e;padding:6px;font-weight:700;font-size:9.5px;text-transform:uppercase}
+.ht td{padding:6px;text-align:center;border:1px solid #f0f0f0}
+.h0{background:#f5f5f5;color:#bbb}.h1{background:#fff9e6;color:#f57f17}
+.h2{background:#ffe0b2;color:#e65100}.h3{background:#ffccbc;color:#bf360c}
+.h4{background:#ef9a9a;color:#b71c1c}.h5{background:#e53935;color:#fff}
+/* Resultados Oficiais – novos estilos */
+.res-sep{display:flex;align-items:center;gap:12px;margin:22px 0 13px}
+.rcard{background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 10px rgba(0,0,0,.09);border-bottom:4px solid #ccc;text-align:center;transition:.18s}
+.rcard:hover{transform:translateY(-2px);box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.rcard-pct{font-size:34px;font-weight:700;line-height:1;margin:5px 0 2px}
+.rcard-trend{font-size:11.5px;font-weight:700;margin-bottom:3px}
+.rcard-meta{font-size:9px;color:#aaa;margin-bottom:10px}
+.rcard-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px}
+.rcard-sub{background:#f5f7ff;border-radius:6px;padding:6px 3px;text-align:center}
+.rv{font-size:12.5px;font-weight:700}
+.rl{font-size:8.5px;color:#999;margin-top:1px;text-transform:uppercase;letter-spacing:.3px}
+.rcard-foot{font-size:9px;color:#bbb;margin-top:8px;padding-top:7px;border-top:1px solid #f0f0f0;text-align:left}
+.cpr-card{background:#fff;border-radius:10px;padding:15px;box-shadow:0 1px 7px rgba(0,0,0,.08);border-left:4px solid #00897b;transition:.18s}
+.cpr-card:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.cpr-val{font-size:26px;font-weight:700;margin:5px 0 3px}
+.cpr-lbl{font-size:9px;font-weight:700;text-transform:uppercase;color:#999;letter-spacing:.4px}
+/* DADOS² */
+.d2-bar{background:#1a237e;color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.d2-tag{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:7px;font-size:10.5px}
+.d2-hint{background:#e8f4fd;border:1px solid #b3d1f0;border-radius:9px;padding:16px;text-align:center;color:#1565c0;font-size:13px;margin-top:20px}
+.d2-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.d2-tbl th{background:#1a237e;color:#fff;padding:8px 9px;text-align:left;font-size:9.5px;text-transform:uppercase;cursor:pointer;position:sticky;top:0;white-space:nowrap;user-select:none}
+.d2-tbl th:hover{background:#283593}
+.d2-tbl td{padding:5px 9px;border-bottom:1px solid #f0f0f0;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d2-tbl tr:hover td{background:#f0f4ff}
+.d2-pgb{border:1px solid #ddd;background:#fff;padding:3px 9px;border-radius:4px;cursor:pointer;font-size:10.5px}
+.d2-pgb:hover{background:#e8eeff}.d2-pgb.active{background:#1565c0;color:#fff;border-color:#1565c0}
+.d2-pgb:disabled{opacity:.4;cursor:default}
+.d2-cpy{background:none;border:1px solid #e0e0e0;border-radius:4px;cursor:pointer;font-size:10px;padding:1px 5px;color:#888}
+.d2-cpy:hover{background:#f0f4ff}
+.nodata{text-align:center;padding:26px;color:#ccc;font-size:12.5px}
+@media(max-width:900px){.sb{width:48px}.sb .nit span:not(.ic){display:none}.sb .nsc,.sb-logo .sub{display:none}.g2,.g3,.g4{grid-template-columns:1fr}}
+@media(max-width:600px){.kg{grid-template-columns:1fr 1fr}.ca{padding:10px}}
+</style>
+</head>
+<body>
+<div id="up">
+  <div class="uc">
+    <div style="font-size:38px">🚚</div>
+    <h1>Dashboard Logística</h1>
+    <p>Plataforma TMS de análise de desvios operacionais — Oxiteno</p>
+    <div class="uz" id="dz" onclick="document.getElementById('fi2').click()">
+      <div class="ico">📊</div><h3>Carregar Planilha Excel</h3>
+      <p>Arraste ou clique para selecionar</p>
+      <p style="margin-top:5px;color:#ccc;font-size:10px">Abas: PREFERENCIAL · OTW · OTD · COMPROVEI · RESULTADOS</p>
+    </div>
+    <input type="file" id="fi2" accept=".xlsx,.xls" onchange="handleFile(event)">
+    <button class="ub" onclick="document.getElementById('fi2').click()">📂 Selecionar Arquivo</button>
+    <button class="db" onclick="loadDemo()">▶ Dados de Demonstração</button>
+  </div>
+</div>
+<div class="ldr" id="ldr"><div class="sp"></div><p style="font-size:13px;color:#555">Processando...</p></div>
+<div id="app">
+  <div class="sb">
+    <div class="sb-logo"><div class="brand">🚚 LogDash</div><div class="sub">PAINEL OPERACIONAL</div></div>
+    <div class="sb-nav">
+      <div class="nsc">Painéis</div>
+      <div class="nit active" id="nav-exec" onclick="go('exec')"><span class="ic">📊</span><span>Executivo</span></div>
+      <div class="nit" id="nav-op" onclick="go('op')"><span class="ic">📈</span><span>Operacional</span></div>
+      <div class="nsc">Análises</div>
+      <div class="nit" id="nav-fil" onclick="go('fil')"><span class="ic">🏭</span><span>Por Filial</span></div>
+      <div class="nit" id="nav-cmp" onclick="go('cmp')"><span class="ic">📊</span><span>Comparativos</span></div>
+      <div class="nit" id="nav-saz" onclick="go('saz')"><span class="ic">📅</span><span>Sazonalidade</span></div>
+      <div class="nsc">Qualidade</div>
+      <div class="nit" id="nav-cpr" onclick="go('cpr')"><span class="ic">✅</span><span>COMPROVEI</span></div>
+      <div class="nit" id="nav-mot" onclick="go('mot')"><span class="ic">🧑‍✈️</span><span>Motoristas</span></div>
+      <div class="nsc">Sistema</div>
+      <div class="nit" id="nav-dad" onclick="go('dad')"><span class="ic">🗃️</span><span>Dados</span></div>
+      <div class="nit" id="nav-dad2" onclick="go('dad2')"><span class="ic">🔬</span><span>Dados²</span></div>
+    </div>
+    <div class="sb-foot">v3.0 · Oxiteno</div>
+  </div>
+  <div class="mn">
+    <div class="tb2">
+      <div class="tb2-t" id="pg-t">Dashboard Executivo</div>
+      <div class="tb2-i">
+        <span id="tb-per">–</span>
+        <span class="tbg" id="tb-rec">0 registros</span>
+        <span class="tbg b" onclick="resetApp()">🔄 Nova Planilha</span>
+      </div>
+    </div>
+    <div class="gfb" id="gfb">
+      <div class="fg"><label>Filial</label>
+        <select class="fs" id="ff" onchange="af()">
+          <option value="all">Todas</option>
+          <option value="Cubatão">Cubatão</option>
+          <option value="Paulínia">Paulínia</option>
+          <option value="Camaçari">Camaçari</option>
+        </select>
+      </div>
+      <div class="fg"><label>Indicador</label>
+        <select class="fs" id="fii" onchange="af()">
+          <option value="all">Todos</option>
+          <option value="PREFERENCIAL">PREFERENCIAL</option>
+          <option value="OTW">OTW</option>
+          <option value="OTD">OTD</option>
+        </select>
+      </div>
+      <div class="fg"><label>Ano</label><select class="fs" id="fa" onchange="af()"><option value="all">Todos</option></select></div>
+      <div class="fg"><label>Mês</label>
+        <select class="fs" id="fm" onchange="af()">
+          <option value="all">Todos</option>
+          <option value="1">Jan</option><option value="2">Fev</option><option value="3">Mar</option>
+          <option value="4">Abr</option><option value="5">Mai</option><option value="6">Jun</option>
+          <option value="7">Jul</option><option value="8">Ago</option><option value="9">Set</option>
+          <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+        </select>
+      </div>
+      <div class="fg"><label>Produto</label><input class="fin" id="fprod" placeholder="Filtrar..." oninput="af()"></div>
+      <button class="fbt cl" onclick="cf()">✕ Limpar</button>
+    </div>
+    <div class="qfw" id="qfw">
+      <div class="qfh">🔍 Filtros Qualidade <span class="qfbg">COMPROVEI</span><span class="qat" id="qat">Ativos</span></div>
+      <div class="qfb">
+        <div class="fg"><label>Motorista</label><select class="qfs" id="qfm" onchange="aqf()"><option value="all">Todos</option></select></div>
+        <div class="fg"><label>Critério</label>
+          <select class="qfs" id="qfc" onchange="aqf()">
+            <option value="all">Todos</option>
+            <option value="inicio_cerca">Início Dentro da Cerca</option>
+            <option value="chegada_cerca">Chegada Dentro da Cerca</option>
+            <option value="ocorrencia">Ocorrência Apontada</option>
+            <option value="intervalo">Intervalo Compatível</option>
+          </select>
+        </div>
+        <div class="fg"><label>Filial</label>
+          <select class="qfs" id="qfl" onchange="aqf()">
+            <option value="all">Todas</option>
+            <option value="Cubatão">Cubatão</option><option value="Paulínia">Paulínia</option><option value="Camaçari">Camaçari</option>
+          </select>
+        </div>
+        <div class="fg"><label>Ano</label><select class="qfs" id="qfa" onchange="aqf()"><option value="all">Todos</option></select></div>
+        <div class="fg"><label>Mês</label>
+          <select class="qfs" id="qfmes" onchange="aqf()">
+            <option value="all">Todos</option>
+            <option value="1">Jan</option><option value="2">Fev</option><option value="3">Mar</option>
+            <option value="4">Abr</option><option value="5">Mai</option><option value="6">Jun</option>
+            <option value="7">Jul</option><option value="8">Ago</option><option value="9">Set</option>
+            <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+          </select>
+        </div>
+        <button class="fbt qcl" onclick="cqf()">✕ Limpar</button>
+      </div>
+    </div>
+    <div class="ca" id="ca"></div>
+  </div>
+</div>
+<script>
+const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const FCOL={'Cubatão':'#1565c0','Paulínia':'#7b1fa2','Camaçari':'#2e7d32'};
+const ICOL={'PREFERENCIAL':'#1565c0','OTW':'#7b1fa2','OTD':'#e65100','COMPROVEI':'#00897b'};
+const QPGS=['cpr','mot'];
+const RES_TITLES={'preferencial':'PREFERENCIAL','pref':'PREFERENCIAL','otw':'OTW','otd':'OTD','comprovei':'COMPROVEI','comprove':'COMPROVEI'};
+
+const D2C={
+  preferencial:[{l:'Data Programada',k:'Data Programada'},{l:'Pedido',k:'Pedido'},{l:'Linha',k:'Linha'},{l:'NF',k:'NF'},{l:'Unidade',k:'Unidade'},{l:'Cliente',k:'Cliente'},{l:'Destino Entrega',k:'Destino Entrega'},{l:'Produto',k:'Produto'},{l:'Motivo',k:'MOTIVO'},{l:'Justificativa',k:'JUSTIFICATIVA TRANSPORTE'},{l:'Comentário',k:'COMENTÁRIO INDOVINYA'}],
+  otw:[{l:'Pedido/Linha',k:'Pedido/Linha'},{l:'Nota Fiscal',k:'Nota Fiscal'},{l:'Protocolo',k:'Protocolo'},{l:'Tipo Operação',k:'Tipo Operação'},{l:'Unidade',k:'UNIDADE'},{l:'Destino',k:'Destino'},{l:'Produto',k:'Produto'},{l:'Agendamento',k:'Agendamento'},{l:'Justificativa',k:'JUSTIFICATIVA TRANSPORTE'},{l:'Comentário',k:'COMENTÁRIO INDOVINYA'}],
+  otd:[{l:'Responsável',k:'RESPONSÁVEL'},{l:'Origem',k:'ORIGEM'},{l:'Cliente Destino',k:'CLIENTE DESTINO'},{l:'Pedido',k:'Pedido'},{l:'Nº NF',k:'Num. NF'},{l:'Prev. Faturamento',k:'Prev. Faturamento'},{l:'Dt. Lead Time',k:'DT. LEAD TIME DESTINO'},{l:'Dt. Entrega Prog.',k:'DT. ENTREGA PROGRAMADA'}],
+  comprovei:[{l:'Pedido',k:'PEDIDO'},{l:'NF',k:'NF'},{l:'Data',k:'DATA'},{l:'Cliente',k:'CLIENTE'},{l:'Cidade/Estado',k:'CIDADE/ESTADO'},{l:'Motorista',k:'MOTORISTA (COMPROVEI)'},{l:'Rota',k:'ROTA'},{l:'Qualidade',k:'QUALIDADE (COMPROVEI)'}],
+  all:[{l:'Indicador',k:'_tipo'},{l:'Filial',k:'_filial'},{l:'Mês',k:'_ml'},{l:'Produto',k:'_prod'}]
+};
+
+const S={
+  page:'exec',
+  data:{preferencial:[],otw:[],otd:[],comprovei:[],resultados:[]},
+  val:{preferencial:{tot:0,ok:0},otw:{tot:0,ok:0},otd:{tot:0,ok:0},comprovei:{tot:0,ok:0},resultados:{tot:0,ok:0}},
+  f:{fl:'all',ind:'all',ano:'all',mes:'all',prod:''},
+  fq:{mot:'all',crit:'all',fl:'all',ano:'all',mes:'all'},
+  d2:{q:'',pg:1,pp:50,sc:null,sd:1,ctx:null},
+  charts:{},anos:[],motList:[]
+};
+
+// ===== UTILS =====
+function ns(s){return s?s.toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim():''}
+function nc(v){if(v===null||v===undefined||String(v).trim()==='')return null;const n=parseFloat(String(v).replace(/[%\s]/g,'').replace(',','.'));return isNaN(n)?null:n}
+function px(v){
+  if(!v&&v!==0)return null;
+  if(v instanceof Date)return isNaN(v)?null:v;
+  if(typeof v==='number'){const d=new Date((v-25569)*86400000);return isNaN(d)?null:d}
+  const s=String(v).trim();
+  const m1=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m1)return new Date(+m1[3],+m1[2]-1,+m1[1]);
+  const m2=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m2)return new Date(+m2[1],+m2[2]-1,+m2[3]);
+  const m3=s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);if(m3)return new Date(+m3[3],+m3[2]-1,+m3[1]);
+  const m5=s.match(/^([A-Za-zÀ-ú]{3})[\/\-](\d{4})$/);
+  if(m5){const mi=MES.findIndex(x=>ns(x)===ns(m5[1]));if(mi>=0)return new Date(+m5[2],mi,1)}
+  const p=new Date(s);return isNaN(p)?null:p;
+}
+function pctStr(a,b){return b>0?(a/b*100).toFixed(1)+'%':'–'}
+function fv(r,k){const v=r[k];if(v instanceof Date)return v.toLocaleDateString('pt-BR');if(v===undefined||v===null)return'';return String(v)}
+
+// ===== BRANCH =====
+function branch(r){
+  const prod=ns(r._prod||r.Produto||r.produto||r.PRODUTO||'');
+  if(prod.includes('alkopon'))return'Paulínia';
+  let loc='';
+  ['Origem','ORIGEM','Destino','DESTINO','Filial','FILIAL','Local','Unidade','UNIDADE','Base','Terminal'].forEach(c=>{if(r[c])loc+=' '+ns(String(r[c]))});
+  if(['cubatao','santos','suzano','maua','tremembe'].some(k=>loc.includes(k)))return'Cubatão';
+  if(['camacari','emca','oleoqu','simoes filho'].some(k=>loc.includes(k)))return'Camaçari';
+  return'Cubatão';
+}
+function branchOTW(r){
+  const tipoOp=ns(String(r['Tipo Operação']||r['TIPO OPERAÇÃO']||r['Tipo Operacao']||''));
+  const unidade=ns(String(r['UNIDADE']||r['Unidade']||r['unidade']||''));
+  if(tipoOp.includes('descarga')&&tipoOp.includes('granel')){
+    if(['maua','suzano','tremembe','santos','cubatao','sao paulo'].some(k=>unidade.includes(k)))return'Camaçari';
+  }
+  const prod=ns(String(r.Produto||r.PRODUTO||r.produto||''));
+  if(prod.includes('alkopon'))return'Paulínia';
+  if(['cubatao','santos','suzano','maua','tremembe'].some(k=>unidade.includes(k)))return'Cubatão';
+  if(['camacari','emca','oleoqu','simoes filho'].some(k=>unidade.includes(k)))return'Camaçari';
+  return'Cubatão';
+}
+
+function getDate(row,tipo){
+  const map={preferencial:['Data Programada','DATA PROGRAMADA','Data','DATA'],otw:['Agendamento','AGENDAMENTO','Data','DATA'],otd:['Prev. Faturamento','PREV. FATURAMENTO','Prev Faturamento','Data','DATA'],comprovei:['DATA','Data','data']};
+  for(const c of(map[tipo]||['DATA','Data'])){if(row[c]!==undefined&&row[c]!==null&&row[c]!==''){const d=px(row[c]);if(d)return d}}
+  return null;
+}
+function getMotorista(row){
+  const cols=['MOTORISTA (COMPROVEI)','Motorista (COMPROVEI)','MOTORISTA(COMPROVEI)','MOTORISTA','Motorista','motorista','Nome Motorista','CONDUTOR'];
+  for(const c of cols){const v=row[c];if(v!==undefined&&v!==null){const s=String(v).trim();if(s&&s!=='0'&&s.toLowerCase()!=='null')return s}}
+  for(const k of Object.keys(row)){if(ns(k).includes('motorista')||ns(k).includes('condutor')){const v=row[k];if(v&&String(v).trim())return String(v).trim()}}
+  return'Não identificado';
+}
+
+// ===== PROCESS OPERATIONAL =====
+function procSheet(rows,tipo,branchFn){
+  const bF=branchFn||branch;const out=[];
+  for(const r of rows){
+    const d=getDate(r,tipo);if(!d)continue;
+    const y=d.getFullYear(),m=d.getMonth()+1;
+    out.push({...r,_date:d,_year:y,_month:m,_ml:`${MES[m-1]}/${y}`,_filial:bF(r),_prod:r.Produto||r.produto||r.PRODUTO||'',_tipo:tipo.toUpperCase()});
+  }
+  S.val[tipo]={tot:rows.length,ok:out.length};return out;
+}
+function procComp(rows){
+  const out=[];
+  for(const r of rows){
+    const d=getDate(r,'comprovei');if(!d)continue;
+    const y=d.getFullYear(),m=d.getMonth()+1;
+    const CM={inicio_cerca:['INÍCIO DENTRO DA CERCA','INICIO DENTRO DA CERCA'],chegada_cerca:['CHEGADA DENTRO DA CERCA'],ocorrencia:['OCORRÊNCIA APONTADA','OCORRENCIA APONTADA'],intervalo:['INTERVALO COMPATÍVEL','INTERVALO COMPATIVEL']};
+    let erros=0;const ed={};
+    for(const[k,cs]of Object.entries(CM)){
+      let val=null;for(const c of cs){if(Object.prototype.hasOwnProperty.call(r,c)){val=r[c];break}}
+      if(val===null){for(const rk of Object.keys(r)){if(ns(rk)===ns(cs[0])){val=r[rk];break}}}
+      const isE=val!==null&&val!==undefined&&ns(String(val)).startsWith('n');
+      ed[k]=isE?1:0;if(isE)erros++;
+    }
+    const mot=getMotorista(r);
+    let qual=10;
+    for(const c of['QUALIDADE (COMPROVEI)','Qualidade (COMPROVEI)','Qualidade','QUALIDADE']){
+      if(Object.prototype.hasOwnProperty.call(r,c)){const v=nc(r[c]);if(v!==null){qual=v;break}}
+    }
+    if(qual===10&&erros>0)qual=Math.max(0,10-(erros/4)*10);
+    out.push({...r,_date:d,_year:y,_month:m,_ml:`${MES[m-1]}/${y}`,_filial:'COMPROVEI',_mot:mot,_erros:erros,_ed:ed,_qual:qual,_tipo:'COMPROVEI'});
+  }
+  S.val.comprovei={tot:rows.length,ok:out.length};return out;
+}
+
+// ===== PROCESS RESULTADOS (blocos por título) =====
+function buildColMap(row){
+  const m={date:null,total:null,desvios:null,pct:null,aderencia:null,qualidade:null};
+  row.forEach((h,i)=>{
+    if(h===null||h===undefined)return;const hn=ns(String(h));
+    if(m.date===null&&(hn.includes('mes')||hn.includes('mês')||hn.includes('data')||hn.includes('periodo')||hn.includes('referencia')||hn.includes('competencia')))m.date=i;
+    if(m.total===null&&(hn.includes('total')||hn.startsWith('nf'))&&!hn.includes('desvio'))m.total=i;
+    if(m.desvios===null&&(hn.includes('desvio')||hn.includes('erro')))m.desvios=i;
+    if(m.aderencia===null&&(hn.includes('aderencia')||hn.includes('aderência')||hn.includes('app')||hn.includes('uso')))m.aderencia=i;
+    if(m.qualidade===null&&(hn.includes('qualidade')||hn.includes('motorista')))m.qualidade=i;
+    if(m.pct===null&&(hn.includes('percentual')||hn.includes('%')||hn.includes('pct')||hn.includes('result')||hn.includes('taxa'))&&!hn.includes('total')&&!hn.includes('desvio'))m.pct=i;
+  });
+  return m;
+}
+
+function procResultadosSheet(ws){
+  if(!ws||!ws['!ref']){S.data.resultados=[];return}
+  const rawRows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+  const out=[];
+  let blocks=null; // [{ind,startCol,endCol,colMap}] — suporta blocos lado a lado OU empilhados
+  for(let i=0;i<rawRows.length;i++){
+    const row=rawRows[i]||[];
+    const nonNull=row.map((v,idx)=>({v,idx})).filter(o=>o.v!==null&&o.v!==undefined&&String(o.v).trim()!=='');
+    if(!nonNull.length)continue;
+    // 1) Linha de título: procura em TODAS as células (não só as 3 primeiras) por nomes de indicador,
+    //    pois os blocos podem estar lado a lado na mesma linha (ex: PREFERENCIAL | OTW | OTD | COMPROVEI)
+    if(!blocks||blocks.every(b=>b.colMap)){
+      const titleMatches=[];
+      for(const{v,idx}of nonNull){
+        const cand=ns(String(v));
+        let found=null;
+        for(const[k,val]of Object.entries(RES_TITLES)){if(cand===k||cand.startsWith(k)||cand.includes(k)){found=val;break}}
+        if(found)titleMatches.push({ind:found,col:idx});
+      }
+      if(titleMatches.length){
+        titleMatches.sort((a,b)=>a.col-b.col);
+        blocks=titleMatches.map((t,ti)=>({ind:t.ind,startCol:t.col,endCol:ti<titleMatches.length-1?titleMatches[ti+1].col-1:row.length-1,colMap:null}));
+        console.log('Resultados — blocos detectados (linha '+i+'):',blocks.map(b=>`${b.ind}@col${b.startCol}`).join(', '));
+        continue;
+      }
+    }
+    if(!blocks)continue;
+    // 2) Linha de cabeçalho: monta o mapeamento de colunas dentro do intervalo de cada bloco
+    if(blocks.some(b=>!b.colMap)){
+      for(const b of blocks){
+        const sub=row.slice(b.startCol,b.endCol+1);
+        const cm=buildColMap(sub);
+        const abs={};for(const k in cm)abs[k]=cm[k]===null?null:cm[k]+b.startCol;
+        b.colMap=abs;
+      }
+      console.log('Resultados — mapeamento:',blocks.map(b=>`${b.ind}:${JSON.stringify(b.colMap)}`).join(' | '));
+      continue;
+    }
+    // 3) Linha de dados: lê cada bloco em seu próprio intervalo de colunas
+    for(const b of blocks){
+      const cm=b.colMap;
+      const dateVal=cm.date!==null?row[cm.date]:null;
+      if(dateVal===null||dateVal===undefined||String(dateVal).trim()==='')continue;
+      const date=px(dateVal);
+      if(!date||isNaN(date.getTime()))continue;
+      const y=date.getFullYear(),m=date.getMonth()+1;
+      if(y<2020||y>2035)continue;
+      const gN=idx=>{if(idx===null||row[idx]===null||row[idx]===undefined)return null;return nc(row[idx])};
+      const toP=v=>{if(v===null)return null;return v>0&&v<=1?Math.round(v*1000)/10:Math.round(v*10)/10};
+      out.push({_ind:b.ind,_year:y,_month:m,_ml:`${MES[m-1]}/${y}`,
+        _total:gN(cm.total),_desvios:gN(cm.desvios),
+        _pct:toP(gN(cm.pct)),_aderencia:toP(gN(cm.aderencia)),_qualidade:toP(gN(cm.qualidade))});
+    }
+  }
+  console.log('=== RESULTADOS ===');
+  ['PREFERENCIAL','OTW','OTD','COMPROVEI'].forEach(ind=>{
+    const n=out.filter(r=>r._ind===ind).length;
+    console[n>0?'log':'warn'](`${n>0?'✅':'⚠️'} ${ind}: ${n} registros`);
+  });
+  S.data.resultados=out;
+  S.val.resultados={tot:rawRows.length,ok:out.length};
+}
+
+// ===== FILTERS =====
+function fd(tipo){
+  const f=S.f;
+  let data=tipo==='all'?[...S.data.preferencial,...S.data.otw,...S.data.otd]:(S.data[tipo.toLowerCase()]||[]);
+  return data.filter(r=>{
+    if(f.fl!=='all'&&r._filial!==f.fl)return false;
+    if(f.ind!=='all'&&tipo==='all'&&r._tipo!==f.ind)return false;
+    if(f.ano!=='all'&&String(r._year)!==String(f.ano))return false;
+    if(f.mes!=='all'&&String(r._month)!==String(f.mes))return false;
+    if(f.prod&&!ns(String(r._prod)).includes(ns(f.prod)))return false;
+    return true;
+  });
+}
+// Resultados: filial filter IGNORED (consolidated data), only ano/mes
+function getResultados(ind){
+  const f=S.f;
+  return(S.data.resultados||[]).filter(r=>{
+    if(ind&&r._ind!==ind)return false;
+    if(f.ano!=='all'&&String(r._year)!==String(f.ano))return false;
+    if(f.mes!=='all'&&String(r._month)!==String(f.mes))return false;
+    return true;
+  });
+}
+function fcmp(){
+  const f=S.fq;
+  return S.data.comprovei.filter(r=>{
+    if(f.mot!=='all'&&r._mot!==f.mot)return false;
+    if(f.crit!=='all'&&!(r._ed||{})[f.crit])return false;
+    if(f.fl!=='all'&&r._filial!==f.fl)return false;
+    if(f.ano!=='all'&&String(r._year)!==String(f.ano))return false;
+    if(f.mes!=='all'&&String(r._month)!==String(f.mes))return false;
+    return true;
+  });
+}
+function hasQF(){const f=S.fq;return f.mot!=='all'||f.crit!=='all'||f.fl!=='all'||f.ano!=='all'||f.mes!=='all'}
+
+// ===== KPI =====
+function kpi(data){
+  const bm={};for(const r of data)bm[r._ml]=(bm[r._ml]||0)+1;
+  const months=Object.keys(bm).sort(msort),vals=months.map(m=>bm[m]);
+  const total=data.length,media=months.length>0?Math.round(total/months.length):0;
+  let bM='-',wM='-',bV=Infinity,wV=-Infinity;
+  for(const m of months){if(bm[m]<bV){bV=bm[m];bM=m}if(bm[m]>wV){wV=bm[m];wM=m}}
+  const bf={};for(const r of data)bf[r._filial]=(bf[r._filial]||0)+1;
+  const fe=Object.entries(bf).sort((a,b)=>b[1]-a[1]);
+  return{total,media,bM,bV:bV===Infinity?'-':bV,wM,wV:wV===-Infinity?'-':wV,maiorF:fe[0]?.[0]||'-',bf,bm,months,vals};
+}
+function msort(a,b){
+  const[ma,ya]=a.split('/');const[mb,yb]=b.split('/');
+  return new Date(`${ya}-${String(MES.indexOf(ma)+1).padStart(2,'0')}-01`)-new Date(`${yb}-${String(MES.indexOf(mb)+1).padStart(2,'0')}-01`);
+}
+
+// ===== CHARTS =====
+function dc(id){if(S.charts[id]){S.charts[id].destroy();delete S.charts[id]}}
+function mc(id,cfg){dc(id);const cv=document.getElementById(id);if(!cv)return null;const c=new Chart(cv.getContext('2d'),cfg);S.charts[id]=c;return c}
+function bOpts(){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9.5},color:'#888',maxRotation:40}},y:{beginAtZero:true,grid:{color:'#f0f0f0'},ticks:{font:{size:9.5},color:'#888'}}}}}
+function mCD(data,label,color){const k=kpi(data);return{labels:k.months,datasets:[{label,data:k.vals,borderColor:color,backgroundColor:color+'22',borderWidth:2.5,pointRadius:4,fill:true,tension:.3}]}}
+function auditClick(tipo,getLabelFn){
+  return function(evt,elements){
+    if(!elements.length)return;
+    const i=elements[0].index;const lbl=this.data.labels[i];
+    const{data,label,ind}=getLabelFn(lbl,elements[0].datasetIndex||0);
+    S.d2.ctx={ind,label,data};S.d2.pg=1;S.d2.q='';go('dad2');
+  };
+}
+
+// ===== UPLOAD =====
+async function handleFile(e){
+  const f=e.target.files[0];if(!f)return;
+  showL();await new Promise(r=>setTimeout(r,80));
+  try{const buf=await f.arrayBuffer();const wb=XLSX.read(buf,{type:'array',cellDates:true});parseWB(wb)}
+  catch(ex){alert('Erro: '+ex.message);console.error(ex)}finally{hideL()}
+}
+function parseWB(wb){
+  const sn=wb.SheetNames;
+  console.log('Abas:', sn.join(', '));
+  const findRows=kws=>{for(const n of sn){if(kws.some(k=>ns(n).includes(k)))return XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})}return null};
+  S.data.preferencial=procSheet(findRows(['preferencial','pref'])||[],'preferencial');
+  S.data.otw=procSheet(findRows(['otw'])||[],'otw',branchOTW);
+  S.data.otd=procSheet(findRows(['otd'])||[],'otd');
+  S.data.comprovei=procComp(findRows(['comprovei','comprove'])||[]);
+  // Resultados: sheet bruto, leitura por blocos (NÃO sheet_to_json)
+  let wsRes=null;
+  for(const n of sn){
+    const nn=ns(n);
+    if((nn==='resultados'||nn==='resultado'||nn.startsWith('result'))&&!nn.includes('final')&&!nn.includes('parcial')){
+      wsRes=wb.Sheets[n];console.log(`Aba Resultados: "${n}"`);break;
+    }
+  }
+  if(wsRes)procResultadosSheet(wsRes);
+  else{S.data.resultados=[];console.warn('Aba "Resultados" não encontrada — cards de resultado oficial não serão exibidos')}
+  initApp();
+}
+
+// ===== DEMO =====
+function loadDemo(){showL();setTimeout(()=>{genDemo();initApp();hideL()},400)}
+function ri(mn,mx){return Math.floor(Math.random()*(mx-mn+1))+mn}
+function rp(a){return a[ri(0,a.length-1)]}
+function genDemo(){
+  const filiais=['Cubatão','Paulínia','Camaçari'];
+  const prods=['Produto A','Produto B','ALKOPON CN','Produto D','ALKOPON','Solvente X'];
+  const meses=[[2025,1],[2025,2],[2025,3],[2025,4],[2025,5],[2025,6],[2025,7],[2025,8],[2025,9],[2025,10],[2025,11],[2025,12],[2026,1],[2026,2],[2026,3],[2026,4]];
+  const mots=['João Silva','Carlos Pereira','Marcos Oliveira','Roberto Santos','André Costa','Paulo Lima','Luiz Ferreira','Fábio Souza','Ricardo Alves','Sérgio Nunes','Thiago Cruz','Eduardo Pinto'];
+  const wts=[0.7,1.3,1.0,2.2,1.1,0.8,0.9,1.5,1.1,1.8,2.0,1.6,0.9,1.4,1.2,1.9];
+  function opRows(tipo,base){
+    const out=[];
+    meses.forEach(([y,m],i)=>{
+      const n=Math.round(base*wts[i]*(0.8+Math.random()*.4));
+      for(let j=0;j<n;j++){
+        const prod=rp(prods);const filial=prod.includes('ALKOPON')?'Paulínia':rp(filiais);
+        out.push({_date:new Date(y,m-1,ri(1,28)),_year:y,_month:m,_ml:`${MES[m-1]}/${y}`,_filial:filial,_prod:prod,_tipo:tipo});
+      }
+    });return out;
+  }
+  S.data.preferencial=opRows('PREFERENCIAL',18);
+  S.data.otw=opRows('OTW',24);
+  S.data.otd=opRows('OTD',14);
+  const comp=[];
+  meses.forEach(([y,m],i)=>{
+    const n=Math.round(12*wts[i]*(0.7+Math.random()*.5));
+    for(let j=0;j<n;j++){
+      const mot=rp(mots);
+      const ed={inicio_cerca:Math.random()<.4?1:0,chegada_cerca:Math.random()<.35?1:0,ocorrencia:Math.random()<.3?1:0,intervalo:Math.random()<.25?1:0};
+      const erros=Object.values(ed).reduce((a,b)=>a+b,0);
+      comp.push({_date:new Date(y,m-1,ri(1,28)),_year:y,_month:m,_ml:`${MES[m-1]}/${y}`,_filial:'COMPROVEI',_mot:mot,_erros:erros,_ed:ed,_qual:Math.max(0,10-erros*2.5),_tipo:'COMPROVEI'});
+    }
+  });
+  S.data.comprovei=comp;
+  // RESULTADOS DEMO
+  const resBases={OTW:{base:92,tot:280},PREFERENCIAL:{base:87,tot:180},OTD:{base:95,tot:320},COMPROVEI:{base:90,ader:85,qual:88,nfs:150}};
+  const resData=[];
+  meses.forEach(([y,m])=>{
+    for(const[ind,b]of Object.entries(resBases)){
+      const pct2=Math.round((b.base+(Math.random()*4-1))*10)/10;
+      const tot=b.nfs||b.tot||200,dev=ind!=='COMPROVEI'?Math.round((1-pct2/100)*tot):null;
+      resData.push({_ind:ind,_year:y,_month:m,_ml:`${MES[m-1]}/${y}`,
+        _total:tot,_desvios:dev,_pct:pct2,
+        _aderencia:ind==='COMPROVEI'?Math.round((b.ader+(Math.random()*4-2))*10)/10:null,
+        _qualidade:ind==='COMPROVEI'?Math.round((b.qual+(Math.random()*4-2))*10)/10:null});
+    }
+  });
+  S.data.resultados=resData;
+  for(const t of['preferencial','otw','otd','comprovei'])S.val[t]={tot:S.data[t].length,ok:S.data[t].length};
+  S.val.resultados={tot:resData.length,ok:resData.length};
+}
+
+// ===== INIT =====
+function initApp(){
+  const ys=new Set();
+  for(const t of['preferencial','otw','otd','comprovei','resultados'])for(const r of S.data[t])ys.add(r._year);
+  S.anos=[...ys].sort();
+  const asel=document.getElementById('fa'),qfa=document.getElementById('qfa');
+  asel.innerHTML='<option value="all">Todos</option>';
+  qfa.innerHTML='<option value="all">Todos</option>';
+  S.anos.forEach(y=>{asel.innerHTML+=`<option value="${y}">${y}</option>`;qfa.innerHTML+=`<option value="${y}">${y}</option>`});
+  S.motList=[...new Set(S.data.comprovei.map(r=>r._mot).filter(m=>m&&m!=='Não identificado'))].sort();
+  const qfm=document.getElementById('qfm');
+  qfm.innerHTML='<option value="all">Todos</option>';
+  S.motList.forEach(m=>qfm.innerHTML+=`<option value="${m}">${m}</option>`);
+  const total=['preferencial','otw','otd','comprovei'].reduce((s,t)=>s+S.data[t].length,0);
+  document.getElementById('tb-per').textContent=S.anos.length?`${Math.min(...S.anos)}–${Math.max(...S.anos)}`:'–';
+  document.getElementById('tb-rec').textContent=total.toLocaleString('pt-BR')+' registros';
+  document.getElementById('up').style.display='none';
+  document.getElementById('app').style.display='flex';
+  go('exec');
+}
+const TITLES={exec:'Dashboard Executivo',op:'Dashboard Operacional',fil:'Análise por Filial',cmp:'Comparativos',saz:'Sazonalidade',cpr:'COMPROVEI — Painel de Qualidade',mot:'Motoristas — Painel de Qualidade',dad:'Qualidade dos Dados',dad2:'Dados² — Área de Auditoria'};
+function go(page){
+  S.page=page;
+  document.querySelectorAll('.nit').forEach(el=>el.classList.remove('active'));
+  document.getElementById('nav-'+page)?.classList.add('active');
+  document.getElementById('pg-t').textContent=TITLES[page]||page;
+  const isQ=QPGS.includes(page);
+  document.getElementById('gfb').style.display=isQ?'none':'flex';
+  document.getElementById('qfw').style.display=isQ?'block':'none';
+  renderPage(page);
+}
+function af(){
+  S.f.fl=document.getElementById('ff').value;S.f.ind=document.getElementById('fii').value;
+  S.f.ano=document.getElementById('fa').value;S.f.mes=document.getElementById('fm').value;
+  S.f.prod=document.getElementById('fprod').value;S.d2.ctx=null;renderPage(S.page);
+}
+function cf(){
+  ['ff','fii','fa','fm'].forEach(id=>document.getElementById(id).value='all');
+  document.getElementById('fprod').value='';
+  S.f={fl:'all',ind:'all',ano:'all',mes:'all',prod:''};S.d2.ctx=null;renderPage(S.page);
+}
+function aqf(){
+  S.fq.mot=document.getElementById('qfm').value;S.fq.crit=document.getElementById('qfc').value;
+  S.fq.fl=document.getElementById('qfl').value;S.fq.ano=document.getElementById('qfa').value;
+  S.fq.mes=document.getElementById('qfmes').value;
+  document.getElementById('qat').style.display=hasQF()?'inline-block':'none';
+  ['qfm','qfc','qfl','qfa','qfmes'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('qfa2',el.value!=='all')});
+  renderPage(S.page);
+}
+function cqf(){
+  S.fq={mot:'all',crit:'all',fl:'all',ano:'all',mes:'all'};
+  ['qfm','qfc','qfl','qfa','qfmes'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='all';el.classList.remove('qfa2')}});
+  document.getElementById('qat').style.display='none';renderPage(S.page);
+}
+function resetApp(){
+  if(!confirm('Carregar nova planilha?'))return;
+  document.getElementById('app').style.display='none';
+  document.getElementById('up').style.display='flex';
+  document.getElementById('fi2').value='';
+}
+function showL(){document.getElementById('ldr').classList.add('on')}
+function hideL(){document.getElementById('ldr').classList.remove('on')}
+function renderPage(page){
+  Object.keys(S.charts).forEach(k=>dc(k));
+  const ca=document.getElementById('ca');
+  const pgs={exec:pgExec,op:pgOp,fil:pgFil,cmp:pgCmp,saz:pgSaz,cpr:pgCpr,mot:pgMot,dad:pgDad,dad2:pgDad2};
+  if(pgs[page]){ca.innerHTML=pgs[page]();setTimeout(()=>initC(page),60)}
+}
+
+// ===== BLOCO B+C+D: Resultados Oficiais =====
+function sep(color,icon,label){
+  return`<div style="display:flex;align-items:center;gap:12px;margin:22px 0 14px">
+    <div style="flex:1;height:1px;background:linear-gradient(to right,transparent,${color}55)"></div>
+    <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;color:${color};border:1px solid ${color}44;padding:3px 12px;border-radius:20px;background:${color}0d">${icon} ${label}</span>
+    <div style="flex:1;height:1px;background:linear-gradient(to left,transparent,${color}55)"></div>
+  </div>`;
+}
+
+function buildResSection(){
+  const hasRes=S.data.resultados&&S.data.resultados.length>0;
+  const filNote=S.f.fl!=='all'?`<div class="ins" style="margin-bottom:12px;padding:8px 12px"><div class="ins-b" style="font-size:11px">ℹ️ Os <strong>Resultados Oficiais</strong> são consolidados para toda a operação — o filtro de filial <strong>não se aplica</strong> a esta seção.</div></div>`:'';
+  if(!hasRes){
+    return`${sep('#1565c0','📊','Resultados Oficiais do Cliente')}
+    <div class="ins w"><div class="ins-t">📋 Aba Resultados não encontrada</div><div class="ins-b">Adicione a aba <strong>Resultados</strong> à planilha com os blocos PREFERENCIAL, OTW, OTD e COMPROVEI para exibir os indicadores oficiais nesta seção.</div></div>`;
+  }
+  // Cards PREFERENCIAL, OTW, OTD, COMPROVEI — mesmo padrão visual para os 4 indicadores oficiais
+  const opInds=['PREFERENCIAL','OTW','OTD','COMPROVEI'];
+  const cards=opInds.map(ind=>{
+    const rows=getResultados(ind).sort((a,b)=>msort(a._ml,b._ml));
+    const col=ICOL[ind];
+    if(!rows.length)return`<div class="rcard" style="border-bottom-color:${col}"><div style="font-size:9.5px;font-weight:700;color:${col};text-transform:uppercase;letter-spacing:.5px">${ind}</div><div class="rcard-pct" style="color:#ccc;font-size:22px">–</div><div class="rcard-meta">Sem dados no período</div></div>`;
+    const last=rows[rows.length-1],prev=rows.length>=2?rows[rows.length-2]:null;
+    const validRows=rows.filter(r=>r._pct!==null&&!isNaN(r._pct));
+    const bestRow=validRows.length?validRows.reduce((a,b)=>b._pct>a._pct?b:a):null;
+    const worstRow=validRows.length?validRows.reduce((a,b)=>b._pct<a._pct?b:a):null;
+    const avg=validRows.length?validRows.reduce((s,r)=>s+r._pct,0)/validRows.length:null;
+    const diff=last._pct!==null&&prev&&prev._pct!==null?last._pct-prev._pct:null;
+    const barC=last._pct!==null?(last._pct>=95?'#43a047':last._pct>=88?'#fb8c00':'#e53935'):'#ccc';
+    const diffTxt=diff!==null?(diff>0.05?`▲ +${diff.toFixed(1)}pp`:diff<-0.05?`▼ ${diff.toFixed(1)}pp`:'→ Estável'):'–';
+    const diffCol=diff!==null?(diff>0.05?'#43a047':diff<-0.05?'#e53935':'#888'):'#888';
+    const calc=(ind!=='OTD'&&ind!=='COMPROVEI')&&last._total&&last._desvios!==null?((last._total-last._desvios)/last._total*100).toFixed(1)+'%':null;
+    return`<div class="rcard" style="border-bottom-color:${col}">
+      <div style="font-size:9.5px;font-weight:700;color:${col};text-transform:uppercase;letter-spacing:.5px">${ind}</div>
+      <div class="rcard-pct" style="color:${barC}">${last._pct!==null?last._pct.toFixed(1)+'%':'–'}</div>
+      <div class="rcard-trend" style="color:${diffCol}">${diffTxt}</div>
+      <div class="rcard-meta">${last._ml} · vs mês anterior</div>
+      <div class="rcard-grid">
+        <div class="rcard-sub"><div class="rv" style="color:#43a047">${bestRow?bestRow._pct.toFixed(1)+'%':'–'}</div><div class="rl">Melhor</div><div style="font-size:7.5px;color:#bbb;margin-top:1px">${bestRow?bestRow._ml:''}</div></div>
+        <div class="rcard-sub"><div class="rv">${avg!==null?avg.toFixed(1)+'%':'–'}</div><div class="rl">Média</div></div>
+        <div class="rcard-sub"><div class="rv" style="color:#e53935">${worstRow?worstRow._pct.toFixed(1)+'%':'–'}</div><div class="rl">Pior</div><div style="font-size:7.5px;color:#bbb;margin-top:1px">${worstRow?worstRow._ml:''}</div></div>
+      </div>
+      ${calc?`<div class="rcard-foot">Calculado: <strong>${calc}</strong> · Base: ${last._total?.toLocaleString('pt-BR')||'–'} viagens</div>`:''}
+    </div>`;
+  }).join('');
+  return`
+  ${sep('#1565c0','📊','Resultados Oficiais do Cliente')}
+  ${filNote}
+  <div class="g4" style="margin-bottom:14px">${cards}</div>
+  <div class="sc"><div class="st">📈 Evolução dos Resultados Oficiais</div>
+    <div class="cc" style="height:240px"><canvas id="cx-res"></canvas></div>
+  </div>`;
+}
+
+// ===== EXECUTIVO =====
+function pgExec(){
+  const all=fd('all'),pref=fd('preferencial'),otw=fd('otw'),otd=fd('otd');
+  const k=kpi(all);
+  const maior=[{k:'PREFERENCIAL',v:pref.length},{k:'OTW',v:otw.length},{k:'OTD',v:otd.length}].sort((a,b)=>b.v-a.v);
+  const critico=maior[0].k;
+  const monthRows=k.months.map((m,i)=>{
+    const v=k.vals[i],prev=i>0?k.vals[i-1]:null;
+    let var_='–',cls='nt';
+    if(prev!==null){const d=v-prev,pp=prev===0?0:(d/prev*100);var_=`${d>=0?'+':''}${d} (${pp.toFixed(1)}%)`;cls=d>0?'up':d<0?'dn':'nt'}
+    return`<tr><td>${m}</td><td>${v}</td><td>${pctStr(v,k.total)}</td><td class="${cls}">${var_}</td></tr>`;
+  }).join('');
+  const fRows=Object.entries(k.bf).filter(([f])=>f!=='COMPROVEI').sort((a,b)=>b[1]-a[1]).map(([f,v])=>{
+    const bg=f==='Cubatão'?'cu':f==='Paulínia'?'pa':'ca';
+    return`<tr><td><span class="bf ${bg}">${f}</span></td><td>${v}</td><td>${pctStr(v,k.total)}</td></tr>`;
+  }).join('');
+  const cprN=S.data.comprovei.length;
+  const iRows=maior.map(({k:ik,v})=>`<tr><td><strong style="color:${ICOL[ik]}">${ik}</strong></td><td>${v}</td><td>${pctStr(v,k.total)}</td></tr>`).join('')
+    +`<tr><td><strong style="color:${ICOL.COMPROVEI}">COMPROVEI</strong></td><td>${cprN}</td><td>${pctStr(cprN,k.total+cprN)}</td></tr>`;
+  const ins=insExec(k,pref.length,otw.length,otd.length,critico);
+  return`
+  ${sep('#546e7a','⚙️','Análise Operacional de Desvios')}
+  <div class="kg">
+    <div class="kc"><div class="kl">Total Desvios</div><div class="kv">${k.total.toLocaleString('pt-BR')}</div><div class="ks">todos os indicadores</div></div>
+    <div class="kc o"><div class="kl">Média Mensal</div><div class="kv">${k.media}</div><div class="ks">desvios/mês</div></div>
+    <div class="kc g"><div class="kl">Melhor Mês</div><div class="kv">${k.bM}</div><div class="ks">${k.bV} desvios</div></div>
+    <div class="kc r"><div class="kl">Pior Mês</div><div class="kv">${k.wM}</div><div class="ks">${k.wV} desvios</div></div>
+    <div class="kc p"><div class="kl">Filial Crítica</div><div class="kv" style="font-size:17px">${k.maiorF}</div><div class="ks">${k.bf[k.maiorF]||0} desvios</div></div>
+    <div class="kc t"><div class="kl">Indicador Crítico</div><div class="kv" style="font-size:17px">${critico}</div><div class="ks">maior volume</div></div>
+  </div>
+  <div class="g3">${ins.map(i=>`<div class="ins ${i.tp}"><div class="ins-t">${i.icon} ${i.title}</div><div class="ins-b">${i.txt}</div></div>`).join('')}</div>
+  <div class="g3">
+    <div class="sc"><div class="st">📈 PREFERENCIAL <span class="tg">${pref.length}</span></div><div class="cc"><canvas id="cx-ep"></canvas></div></div>
+    <div class="sc"><div class="st" style="color:#7b1fa2">📈 OTW <span class="tg" style="background:#f3e5f5;color:#7b1fa2">${otw.length}</span></div><div class="cc"><canvas id="cx-eo"></canvas></div></div>
+    <div class="sc"><div class="st" style="color:#e65100">📈 OTD <span class="tg" style="background:#fff3e0;color:#e65100">${otd.length}</span></div><div class="cc"><canvas id="cx-ed"></canvas></div></div>
+  </div>
+  ${buildResSection()}
+  <div class="g2" style="margin-top:14px">
+    <div class="sc"><div class="st">📅 Evolução Mensal de Desvios</div>
+      <table class="dt"><thead><tr><th>Mês</th><th>Desvios</th><th>% Part.</th><th>Variação</th></tr></thead>
+      <tbody>${monthRows||'<tr><td colspan="4" class="nodata">Sem dados</td></tr>'}</tbody></table>
+    </div>
+    <div>
+      <div class="sc" style="margin-bottom:14px"><div class="st">🏭 Por Filial</div>
+        <table class="dt"><thead><tr><th>Filial</th><th>Qtd</th><th>%</th></tr></thead>
+        <tbody>${fRows||'<tr><td colspan="3" class="nodata">Sem dados</td></tr>'}</tbody></table>
+      </div>
+      <div class="sc"><div class="st">📊 Por Indicador</div>
+        <table class="dt"><thead><tr><th>Indicador</th><th>Qtd</th><th>%</th></tr></thead>
+        <tbody>${iRows}</tbody></table>
+      </div>
+    </div>
+  </div>`;
+}
+function insExec(k,tP,tO,tD,critico){
+  const trend=k.vals.length>=2?(k.vals[k.vals.length-1]>k.vals[0]?'crescente':'decrescente'):'estável';
+  const fe=Object.entries(k.bf).filter(([f])=>f!=='COMPROVEI').sort((a,b)=>b[1]-a[1]);
+  return[
+    {tp:trend==='crescente'?'w':'gd',icon:trend==='crescente'?'⚠️':'✅',title:'Tendência de Desvios',
+     txt:`Tendência ${trend}. Melhor mês: <strong>${k.bM}</strong> (${k.bV}). Pior: <strong>${k.wM}</strong> (${k.wV}). Média: <strong>${k.media}/mês</strong>.`},
+    {tp:'cr',icon:'🏭',title:'Filial em Destaque',
+     txt:fe.length?`<strong>${fe[0][0]}</strong> concentra ${pctStr(fe[0][1],k.total)} dos desvios (${fe[0][1]} ocorrências).`:'Sem dados de filial.'},
+    {tp:'',icon:'📊',title:'Indicador Crítico',
+     txt:`<strong>${critico}</strong> lidera em volume. ${tP>tO&&tP>tD?'PREFERENCIAL impacta a programação.':tO>tD?'OTW indica problemas no trajeto.':'OTD compromete pontualidade na entrega.'}`}
+  ];
+}
+
+// ===== OPERACIONAL =====
+function pgOp(){
+  return`<div class="tnv">
+    <button class="tbt active" onclick="swOp('preferencial',this)">PREFERENCIAL</button>
+    <button class="tbt" onclick="swOp('otw',this)">OTW</button>
+    <button class="tbt" onclick="swOp('otd',this)">OTD</button>
+  </div><div id="op-c">${indPnl('preferencial')}</div>`;
+}
+function swOp(t,btn){document.querySelectorAll('.tnv .tbt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('op-c').innerHTML=indPnl(t);setTimeout(()=>initIndC(t),60)}
+function indPnl(tipo){
+  const data=fd(tipo),k=kpi(data),col=ICOL[tipo.toUpperCase()]||'#1565c0';
+  const fRows=Object.entries(k.bf).filter(([f])=>f!=='COMPROVEI').sort((a,b)=>b[1]-a[1]).map(([f,v])=>{
+    const bg=f==='Cubatão'?'cu':f==='Paulínia'?'pa':'ca';
+    return`<tr><td><span class="bf ${bg}">${f}</span></td><td>${v}</td><td>${pctStr(v,data.length)}</td></tr>`;
+  }).join('');
+  const mRows=k.months.map((m,i)=>{
+    const v=k.vals[i],prev=i>0?k.vals[i-1]:null;let var_='–',cls='nt';
+    if(prev!==null){const d=v-prev,pp=prev===0?0:(d/prev*100);var_=`${d>=0?'+':''}${d} (${pp.toFixed(1)}%)`;cls=d>0?'up':d<0?'dn':'nt'}
+    return`<tr><td>${m}</td><td>${v}</td><td class="${cls}">${var_}</td></tr>`;
+  }).join('');
+  return`
+  <div class="kg">
+    <div class="kc" style="border-top-color:${col}"><div class="kl">Desvios ${tipo.toUpperCase()}</div><div class="kv" style="color:${col}">${data.length.toLocaleString()}</div></div>
+    <div class="kc o"><div class="kl">Média Mensal</div><div class="kv">${k.media}</div></div>
+    <div class="kc g"><div class="kl">Melhor Mês</div><div class="kv">${k.bM}</div><div class="ks">${k.bV}</div></div>
+    <div class="kc r"><div class="kl">Pior Mês</div><div class="kv">${k.wM}</div><div class="ks">${k.wV}</div></div>
+  </div>
+  <div class="g2">
+    <div class="sc"><div class="st" style="color:${col}">📈 Evolução</div><div class="cc"><canvas id="cx-op-${tipo}"></canvas></div></div>
+    <div class="sc"><div class="st">🏭 Por Filial</div><div class="cc"><canvas id="cx-of-${tipo}"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="sc"><div class="st">🏭 Por Filial</div><table class="dt"><thead><tr><th>Filial</th><th>Qtd</th><th>%</th></tr></thead><tbody>${fRows||'<tr><td colspan="3" class="nodata">Sem dados</td></tr>'}</tbody></table></div>
+    <div class="sc"><div class="st">📅 Por Mês</div><table class="dt"><thead><tr><th>Mês</th><th>Desvios</th><th>Variação</th></tr></thead><tbody>${mRows||'<tr><td colspan="3" class="nodata">Sem dados</td></tr>'}</tbody></table></div>
+  </div>`;
+}
+
+// ===== FILIAIS =====
+function pgFil(){
+  return`<div class="tnv">
+    <button class="tbt active" onclick="swF('Cubatão',this)">🏭 Cubatão</button>
+    <button class="tbt" onclick="swF('Paulínia',this)">🏭 Paulínia</button>
+    <button class="tbt" onclick="swF('Camaçari',this)">🏭 Camaçari</button>
+  </div><div id="f-c">${fPnl('Cubatão')}</div>`;
+}
+function swF(f,btn){document.querySelectorAll('.tnv .tbt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('f-c').innerHTML=fPnl(f);setTimeout(()=>initFC(f),60)}
+function fKey(f){return ns(f)}
+function fPnl(filial){
+  const col=FCOL[filial]||'#1565c0',bg=filial==='Cubatão'?'cu':filial==='Paulínia'?'pa':'ca',fk=fKey(filial);
+  const data=fd('all').filter(r=>r._filial===filial),k=kpi(data),tG=fd('all').length;
+  const mRows=k.months.map((m,i)=>{const v=k.vals[i],acc=k.vals.slice(0,i+1).reduce((a,b)=>a+b,0);return`<tr><td>${m}</td><td>${v}</td><td>${pctStr(v,tG)}</td><td>${Math.round(acc/(i+1))}</td></tr>`}).join('');
+  return`
+  <div class="kg">
+    <div class="kc" style="border-top-color:${col}"><div class="kl">Total Acumulado</div><div class="kv" style="color:${col}">${data.length.toLocaleString()}</div><div class="ks"><span class="bf ${bg}">${filial}</span></div></div>
+    <div class="kc o"><div class="kl">Participação</div><div class="kv">${pctStr(data.length,tG)}</div></div>
+    <div class="kc g"><div class="kl">Melhor Mês</div><div class="kv">${k.bM}</div><div class="ks">${k.bV}</div></div>
+    <div class="kc r"><div class="kl">Pior Mês</div><div class="kv">${k.wM}</div><div class="ks">${k.wV}</div></div>
+  </div>
+  <div class="g2">
+    <div class="sc"><div class="st" style="color:${col}">📈 Evolução</div><div class="cc"><canvas id="cx-f-${fk}"></canvas></div></div>
+    <div class="sc"><div class="st">📊 Por Indicador</div><div class="cc"><canvas id="cx-fi-${fk}"></canvas></div></div>
+  </div>
+  <div class="sc"><div class="st">📅 Detalhamento Mensal</div>
+    <table class="dt"><thead><tr><th>Mês</th><th>Desvios</th><th>% Total</th><th>Média Acum.</th></tr></thead>
+    <tbody>${mRows||'<tr><td colspan="4" class="nodata">Sem dados</td></tr>'}</tbody></table></div>`;
+}
+
+// ===== COMPARATIVOS =====
+function pgCmp(){
+  const all=fd('all'),tot=all.length,fs=['Cubatão','Paulínia','Camaçari'];
+  const fRows=fs.map(f=>{const d=all.filter(r=>r._filial===f),k=kpi(d),bg=f==='Cubatão'?'cu':f==='Paulínia'?'pa':'ca';return`<tr><td><span class="bf ${bg}">${f}</span></td><td>${d.length}</td><td>${k.media}</td><td>${pctStr(d.length,tot)}</td></tr>`}).join('');
+  const iRows=[['PREFERENCIAL',fd('preferencial')],['OTW',fd('otw')],['OTD',fd('otd')]].sort((a,b)=>b[1].length-a[1].length).map(([ik,d])=>{const ki=kpi(d);return`<tr><td><strong style="color:${ICOL[ik]}">${ik}</strong></td><td>${d.length}</td><td>${ki.media}</td><td>${pctStr(d.length,tot)}</td></tr>`}).join('');
+  return`
+  <div class="g2">
+    <div class="sc"><div class="st">🏭 Comparativo Filiais</div><div class="cc"><canvas id="cx-cf"></canvas></div></div>
+    <div class="sc"><div class="st">📊 Comparativo Indicadores</div><div class="cc"><canvas id="cx-ci"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="sc"><div class="st">🏭 Ranking Filiais</div><table class="dt"><thead><tr><th>Filial</th><th>Total</th><th>Média/Mês</th><th>%</th></tr></thead><tbody>${fRows}</tbody></table></div>
+    <div class="sc"><div class="st">📊 Ranking Indicadores</div><table class="dt"><thead><tr><th>Indicador</th><th>Total</th><th>Média/Mês</th><th>%</th></tr></thead><tbody>${iRows}</tbody></table></div>
+  </div>
+  <div class="sc"><div class="st">📈 Evolução Comparativa</div><div class="cc" style="height:250px"><canvas id="cx-ce"></canvas></div></div>`;
+}
+
+// ===== SAZONALIDADE =====
+function pgSaz(){
+  const all=fd('all'),bm={};for(const r of all)bm[r._month]=(bm[r._month]||0)+1;
+  const maxV=Math.max(...Object.values(bm),1);
+  const rows=MES.map((m,i)=>{const v=bm[i+1]||0;if(!v)return'';return`<tr><td>${m}</td><td>${v}</td><td>${pctStr(v,all.length)}</td><td>${v>=maxV*.8?'🔴 Crítico':v>=maxV*.5?'🟡 Moderado':'🟢 Estável'}</td></tr>`}).join('');
+  return`
+  <div class="sc"><div class="st">📅 Sazonalidade</div><div class="cc" style="height:250px"><canvas id="cx-sz"></canvas></div></div>
+  <div class="sc"><div class="st">📊 Tabela</div><table class="dt"><thead><tr><th>Mês</th><th>Desvios</th><th>%</th><th>Classificação</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="4" class="nodata">Sem dados</td></tr>'}</tbody></table></div>`;
+}
+
+// ===== COMPROVEI =====
+function pgCpr(){
+  const data=fcmp(),tot=data.length,tE=data.reduce((s,r)=>s+r._erros,0);
+  const mQ=tot>0?(data.reduce((s,r)=>s+r._qual,0)/tot).toFixed(1):'-';
+  const mE=tot>0?(tE/tot).toFixed(2):'-';
+  const bm={};for(const r of data){if(!bm[r._ml])bm[r._ml]={e:0,av:0,q:0};bm[r._ml].av++;bm[r._ml].e+=r._erros;bm[r._ml].q+=r._qual}
+  const months=Object.keys(bm).sort(msort);
+  const et={inicio_cerca:0,chegada_cerca:0,ocorrencia:0,intervalo:0};
+  for(const r of data)for(const[k,v]of Object.entries(r._ed||{}))et[k]=(et[k]||0)+(v||0);
+  const eL={inicio_cerca:'Início dentro da Cerca',chegada_cerca:'Chegada dentro da Cerca',ocorrencia:'Ocorrência Apontada',intervalo:'Intervalo Compatível'};
+  const etR=Object.entries(et).map(([k,v])=>`<tr><td>${eL[k]}</td><td>${v}</td><td>${pctStr(v,tE)}</td></tr>`).join('');
+  const mR=months.map(m=>{const d=bm[m];return`<tr><td>${m}</td><td>${d.av}</td><td>${d.e}</td><td>${d.av>0?(d.q/d.av).toFixed(1):'-'}</td></tr>`}).join('');
+  return`
+  <div class="ins cr"><div class="ins-t">⚠️ Regra COMPROVEI</div><div class="ins-b">Base com <strong>exclusivamente registros com erro</strong>. COMPROVEI não pertence a nenhuma filial operacional.</div></div>
+  <div class="kg">
+    <div class="kc"><div class="kl">Avaliações</div><div class="kv">${tot.toLocaleString()}</div></div>
+    <div class="kc r"><div class="kl">Total Erros</div><div class="kv">${tE.toLocaleString()}</div></div>
+    <div class="kc o"><div class="kl">Índice Médio</div><div class="kv">${mE}</div></div>
+    <div class="kc ${parseFloat(mQ)>=7?'g':parseFloat(mQ)>=5?'o':'r'}"><div class="kl">Nota Qualidade</div><div class="kv">${mQ}</div><div class="ks">de 10,0</div></div>
+  </div>
+  <div class="g2">
+    <div class="sc"><div class="st">📈 Evolução de Erros</div><div class="cc"><canvas id="cx-cm"></canvas></div></div>
+    <div class="sc"><div class="st">🎯 Erros por Tipo</div><div class="cc"><canvas id="cx-ct"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="sc"><div class="st">📊 Tipos de Erro</div><table class="dt"><thead><tr><th>Campo</th><th>Erros</th><th>%</th></tr></thead><tbody>${etR||'<tr><td colspan="3" class="nodata">Sem dados</td></tr>'}</tbody></table></div>
+    <div class="sc"><div class="st">📅 Por Mês</div><table class="dt"><thead><tr><th>Mês</th><th>Aval.</th><th>Erros</th><th>Nota</th></tr></thead><tbody>${mR||'<tr><td colspan="4" class="nodata">Sem dados</td></tr>'}</tbody></table></div>
+  </div>`;
+}
+
+// ===== MOTORISTAS =====
+function pgMot(){
+  const data=fcmp(),mots={};
+  for(const r of data){const m=r._mot||'Não identificado';if(!mots[m])mots[m]={e:0,av:0,qs:[],ed:{inicio_cerca:0,chegada_cerca:0,ocorrencia:0,intervalo:0}};mots[m].e+=r._erros;mots[m].av++;mots[m].qs.push(r._qual);for(const[k,v]of Object.entries(r._ed||{}))mots[m].ed[k]=(mots[m].ed[k]||0)+(v||0)}
+  const ml=Object.entries(mots).map(([n,d])=>({n,e:d.e,av:d.av,idx:d.av>0?(d.e/d.av).toFixed(2):'0.00',q:d.qs.length>0?(d.qs.reduce((a,b)=>a+b)/d.qs.length).toFixed(1):'0.0',ed:d.ed}));
+  const top10e=[...ml].sort((a,b)=>b.e-a.e).slice(0,10);
+  const top10q=[...ml].sort((a,b)=>parseFloat(b.q)-parseFloat(a.q)).slice(0,10);
+  const maxE=top10e[0]?.e||1;
+  const tAv=data.length,tE=data.reduce((s,r)=>s+r._erros,0);
+  const mQ=tAv>0?(data.reduce((s,r)=>s+r._qual,0)/tAv).toFixed(1):'-';
+  const hc=v=>v===0?'h0':v<=2?'h1':v<=5?'h2':v<=10?'h3':v<=20?'h4':'h5';
+  const matR=top10e.map(m=>{const d=m.ed;return`<tr><td style="font-weight:600;font-size:10.5px">${m.n}</td><td class="${hc(d.inicio_cerca)}">${d.inicio_cerca||0}</td><td class="${hc(d.chegada_cerca)}">${d.chegada_cerca||0}</td><td class="${hc(d.ocorrencia)}">${d.ocorrencia||0}</td><td class="${hc(d.intervalo)}">${d.intervalo||0}</td><td class="${hc(m.e)}" style="font-weight:700">${m.e}</td></tr>`}).join('');
+  const rnE=top10e.map((m,i)=>{const rc=i===0?'g':i===1?'s':i===2?'b':'o';const bp=Math.round(m.e/maxE*100);return`<div class="ri"><div class="rn ${rc}">${i+1}</div><div class="rnm" title="${m.n}">${m.n}</div><div style="font-size:9.5px;color:#999;flex-shrink:0">${m.av}av·${m.idx}</div><div class="rb"><div class="rb-f" style="width:${bp}%;background:#e53935"></div></div><div class="rvl" style="color:#e53935">${m.e}</div></div>`}).join('');
+  const rnQ=top10q.map((m,i)=>{const rc=i===0?'g':i===1?'s':i===2?'b':'o';const bp=Math.round(parseFloat(m.q)/10*100);return`<div class="ri"><div class="rn ${rc}">${i+1}</div><div class="rnm" title="${m.n}">${m.n}</div><div style="font-size:9.5px;color:#999;flex-shrink:0">${m.av} av.</div><div class="rb"><div class="rb-f" style="width:${bp}%;background:#43a047"></div></div><div class="rvl" style="color:#43a047">${m.q}</div></div>`}).join('');
+  const allMots=[...ml].sort((a,b)=>b.e-a.e);
+  const motR=allMots.map((m,i)=>`<tr><td>${i+1}</td><td style="font-weight:600">${m.n}</td><td>${m.av}</td><td style="color:#e53935;font-weight:700">${m.e}</td><td>${m.idx}</td><td style="color:${parseFloat(m.q)>=7?'#43a047':parseFloat(m.q)>=5?'#fb8c00':'#e53935'};font-weight:700">${m.q}</td></tr>`).join('');
+  return`
+  <div class="kg">
+    <div class="kc"><div class="kl">Motoristas</div><div class="kv">${Object.keys(mots).length}</div></div>
+    <div class="kc"><div class="kl">Avaliações</div><div class="kv">${tAv.toLocaleString()}</div></div>
+    <div class="kc r"><div class="kl">Total Erros</div><div class="kv">${tE.toLocaleString()}</div></div>
+    <div class="kc ${parseFloat(mQ)>=7?'g':'o'}"><div class="kl">Nota Média</div><div class="kv">${mQ}</div><div class="ks">0–10</div></div>
+  </div>
+  <div class="g2">
+    <div class="sc"><div class="st">🔴 Top 10 — Mais Erros</div>${rnE||'<div class="nodata">Sem dados</div>'}</div>
+    <div class="sc"><div class="st">🟢 Top 10 — Melhor Qualidade</div>${rnQ||'<div class="nodata">Sem dados</div>'}</div>
+  </div>
+  <div class="g2">
+    <div class="sc"><div class="st">📊 Erros por Motorista (Top 10)</div><div class="cc"><canvas id="cx-me"></canvas></div></div>
+    <div class="sc"><div class="st">📈 Evolução Qualidade Mensal</div><div class="cc"><canvas id="cx-mq"></canvas></div></div>
+  </div>
+  <div class="sc"><div class="st">🧱 Matriz de Erros (Top 10)</div><div style="overflow-x:auto">
+    <table class="ht"><thead><tr><th>Motorista</th><th>Início Cerca</th><th>Chegada Cerca</th><th>Ocorrência</th><th>Intervalo</th><th>Total</th></tr></thead>
+    <tbody>${matR||'<tr><td colspan="6" class="nodata">Sem dados</td></tr>'}</tbody></table>
+  </div></div>
+  <div class="sc"><div class="st">📋 Todos os Motoristas <span class="tg">${allMots.length}</span></div>
+    <div style="overflow-x:auto"><table class="dt"><thead><tr><th>#</th><th>Motorista</th><th>Aval.</th><th>Erros</th><th>Índice</th><th>Nota</th></tr></thead>
+    <tbody>${motR||'<tr><td colspan="6" class="nodata">Sem dados</td></tr>'}</tbody></table></div></div>`;
+}
+
+// ===== DADOS =====
+function pgDad(){
+  const tipos=['preferencial','otw','otd','comprovei'];
+  const labels={preferencial:'PREFERENCIAL',otw:'OTW',otd:'OTD',comprovei:'COMPROVEI'};
+  const rows=tipos.map(t=>{
+    const d=S.data[t],anos=[...new Set(d.map(r=>r._year))].sort().join(', ');
+    const fls=t==='comprovei'?'N/A (Qualidade)':[...new Set(d.map(r=>r._filial))].filter(f=>f!=='COMPROVEI').sort().join(', ');
+    return`<tr><td><strong>${labels[t]}</strong></td><td>${d.length.toLocaleString('pt-BR')}</td><td>${anos||'–'}</td><td style="font-size:10.5px">${fls||'–'}</td></tr>`;
+  }).join('');
+  const resRows=S.data.resultados.length?['PREFERENCIAL','OTW','OTD','COMPROVEI'].map(ind=>{const n=S.data.resultados.filter(r=>r._ind===ind).length;return`<tr><td><strong>${ind}</strong></td><td>${n}</td><td>${n>0?'✅ Carregado':'⚠️ Sem dados'}</td></tr>`}).join(''):'';
+  return`
+  <div class="kg">
+    <div class="kc"><div class="kl">Total Registros</div><div class="kv">${tipos.reduce((s,t)=>s+S.data[t].length,0).toLocaleString('pt-BR')}</div><div class="ks">abas operacionais</div></div>
+    <div class="kc t"><div class="kl">Resultados Oficiais</div><div class="kv">${S.data.resultados.length}</div><div class="ks">aba Resultados</div></div>
+    <div class="kc p"><div class="kl">Motoristas COMPROVEI</div><div class="kv">${S.motList.length}</div></div>
+  </div>
+  <div class="ins gd"><div class="ins-t">✅ Base Validada</div><div class="ins-b">Todos os registros importados são operacionais e válidos. COMPROVEI é classificado como filial "COMPROVEI" (não operacional). <strong>Clique em qualquer gráfico</strong> para auditar registros em Dados².</div></div>
+  <div class="sc"><div class="st">🗃️ Registros por Aba Operacional</div>
+    <table class="dt"><thead><tr><th>Aba</th><th>Registros</th><th>Anos</th><th>Filiais</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+  </div>
+  ${resRows?`<div class="sc"><div class="st">📊 Aba Resultados Oficiais</div>
+    <table class="dt"><thead><tr><th>Indicador</th><th>Registros</th><th>Status</th></tr></thead>
+    <tbody>${resRows}</tbody></table>
+  </div>`:''}
+  <div class="g2">
+    <div class="sc"><div class="st">🏭 Desvios por Filial</div><div class="cc"><canvas id="cx-df"></canvas></div></div>
+    <div class="sc"><div class="st">📊 Volume por Indicador</div><div class="cc"><canvas id="cx-di"></canvas></div></div>
+  </div>`;
+}
+
+// ===== DADOS² =====
+function pgDad2(){
+  let rawData,tipo,ctxLabel;
+  if(S.d2.ctx){rawData=S.d2.ctx.data;tipo=S.d2.ctx.ind;ctxLabel=S.d2.ctx.label}
+  else{const ind=S.f.ind;if(ind!=='all'){tipo=ind.toLowerCase();rawData=fd(tipo);ctxLabel=`${ind} — filtros aplicados`}else{tipo='all';rawData=fd('all');ctxLabel='Todos os indicadores'}}
+  const cols=D2C[tipo]||D2C.all;
+  let filtered=rawData;
+  if(S.d2.q){const q=ns(S.d2.q);filtered=rawData.filter(r=>cols.some(c=>ns(String(r[c.k]||'')).includes(q)))}
+  if(S.d2.sc){const sc=S.d2.sc,sd=S.d2.sd;filtered=[...filtered].sort((a,b)=>String(a[sc]||'').localeCompare(String(b[sc]||''),undefined,{numeric:true})*sd)}
+  const pp=S.d2.pp,tot=filtered.length,totalPgs=Math.max(1,Math.ceil(tot/pp));
+  const pg=Math.min(S.d2.pg,totalPgs);
+  const pageData=filtered.slice((pg-1)*pp,pg*pp);
+  const flTxt=S.f.fl==='all'?'Todas':S.f.fl,anoTxt=S.f.ano==='all'?'Todos':S.f.ano,mesTxt=S.f.mes==='all'?'Todos':MES[+S.f.mes-1];
+  const thead=cols.map(c=>{const si=S.d2.sc===c.k?(S.d2.sd>0?' ↑':' ↓'):'';return`<th onclick="d2Sort('${c.k}')">${c.l}${si}</th>`}).join('')+'<th style="width:32px"></th>';
+  const tbody=pageData.map(r=>{
+    const cells=cols.map(c=>`<td title="${fv(r,c.k)}">${fv(r,c.k)}</td>`).join('');
+    const rd=encodeURIComponent(cols.map(c=>`${c.l}: ${fv(r,c.k)}`).join(' | '));
+    return`<tr>${cells}<td><button class="d2-cpy" data-row="${rd}" onclick="d2Copy(this)">⎘</button></td></tr>`;
+  }).join('');
+  let pgs=[],totalPgsArr=totalPgs;
+  if(totalPgsArr<=7)for(let i=1;i<=totalPgsArr;i++)pgs.push(i);
+  else{pgs=[1];if(pg>3)pgs.push('…');for(let i=Math.max(2,pg-1);i<=Math.min(totalPgsArr-1,pg+1);i++)pgs.push(i);if(pg<totalPgsArr-2)pgs.push('…');pgs.push(totalPgsArr)}
+  const pgBtns=pgs.map(p=>p==='…'?`<span style="color:#999;padding:0 3px">…</span>`:`<button class="d2-pgb ${p===pg?'active':''}" onclick="d2SetPg(${p})">${p}</button>`).join('');
+  return`
+  <div class="d2-bar">
+    <div><div style="font-size:10px;opacity:.65">Registros encontrados</div><div style="font-size:20px;font-weight:700">${tot.toLocaleString('pt-BR')}</div></div>
+    <div class="d2-tag">📊 ${ctxLabel}</div>
+    <div class="d2-tag">🏭 ${flTxt}</div>
+    <div class="d2-tag">📅 ${anoTxt}${S.f.mes!=='all'?' / '+mesTxt:''}</div>
+    ${S.d2.ctx?`<button class="fbt cl" style="margin-left:auto;font-size:10.5px" onclick="d2Clear()">✕ Limpar seleção</button>`:''}
+  </div>
+  ${tipo==='all'&&!S.d2.ctx?`<div class="d2-hint">💡 Selecione um <strong>indicador</strong> no filtro ou <strong>clique em qualquer gráfico</strong> para auditar os registros que originaram aquele resultado.</div>`:''}
+  <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+    <input class="fin" style="width:200px;font-size:11px" placeholder="🔍 Pesquisar..." value="${S.d2.q}" oninput="d2SetQ(this.value)">
+    <span style="font-size:10.5px;color:#888">${tot} de ${rawData.length} registros${S.d2.q?' (filtrado)':''} · Pág. ${pg}/${totalPgs}</span>
+    <div style="margin-left:auto;display:flex;gap:6px">
+      <button class="fbt" onclick="d2Export('xlsx','${tipo}')">📥 Excel</button>
+      <button class="fbt cl" onclick="d2Export('csv','${tipo}')">📄 CSV</button>
+    </div>
+  </div>
+  <div class="sc" style="padding:0;overflow:hidden">
+    <div style="overflow:auto;max-height:calc(100vh - 330px)">
+      <table class="d2-tbl"><thead><tr>${thead}</tr></thead>
+      <tbody>${tbody||`<tr><td colspan="${cols.length+1}" class="nodata">Nenhum registro${S.d2.q?' para "'+S.d2.q+'"':''}</td></tr>`}</tbody></table>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:5px;margin-top:10px;flex-wrap:wrap">
+    <button class="d2-pgb" onclick="d2SetPg(${Math.max(1,pg-1)})" ${pg===1?'disabled':''}>‹</button>
+    ${pgBtns}
+    <button class="d2-pgb" onclick="d2SetPg(${Math.min(totalPgs,pg+1)})" ${pg===totalPgs?'disabled':''}>›</button>
+    <select class="fs" style="font-size:10.5px;margin-left:8px" onchange="d2SetPP(+this.value)">
+      <option value="25" ${pp===25?'selected':''}>25/pág</option>
+      <option value="50" ${pp===50?'selected':''}>50/pág</option>
+      <option value="100" ${pp===100?'selected':''}>100/pág</option>
+    </select>
+  </div>`;
+}
+function d2Sort(col){if(S.d2.sc===col)S.d2.sd*=-1;else{S.d2.sc=col;S.d2.sd=1}renderPage('dad2')}
+function d2SetQ(v){S.d2.q=v;S.d2.pg=1;renderPage('dad2')}
+function d2SetPg(p){S.d2.pg=p;renderPage('dad2')}
+function d2SetPP(n){S.d2.pp=n;S.d2.pg=1;renderPage('dad2')}
+function d2Clear(){S.d2.ctx=null;S.d2.pg=1;S.d2.q='';renderPage('dad2')}
+function d2Copy(btn){
+  const text=decodeURIComponent(btn.dataset.row);
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>{btn.textContent='✓';setTimeout(()=>btn.textContent='⎘',1500)})}
+}
+function d2Export(fmt,tipo){
+  let data=S.d2.ctx?S.d2.ctx.data:(tipo==='all'?fd('all'):fd(tipo));
+  const cols=D2C[tipo]||D2C.all;
+  if(S.d2.q){const q=ns(S.d2.q);data=data.filter(r=>cols.some(c=>ns(String(r[c.k]||'')).includes(q)))}
+  const fname=`TMS_Auditoria_${tipo.toUpperCase()}_${new Date().toISOString().slice(0,10)}`;
+  if(fmt==='xlsx'){
+    const rows=data.map(r=>{const o={};cols.forEach(c=>{o[c.l]=fv(r,c.k)});return o});
+    const ws=XLSX.utils.json_to_sheet(rows);const wb2=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb2,ws,tipo.toUpperCase().slice(0,31));XLSX.writeFile(wb2,fname+'.xlsx');
+  }else{
+    const h=cols.map(c=>c.l).join(';');
+    const r=data.map(row=>cols.map(c=>{const v=fv(row,c.k);return v.includes(';')||v.includes('"')?`"${v.replace(/"/g,'""')}"`:v}).join(';'));
+    const blob=new Blob(['\uFEFF'+[h,...r].join('\n')],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fname+'.csv';a.click();URL.revokeObjectURL(url);
+  }
+}
+
+// ===== CHART INIT =====
+function initC(page){
+  if(page==='exec'){
+    const pairs=[['preferencial','cx-ep'],['otw','cx-eo'],['otd','cx-ed']];
+    pairs.forEach(([t,id])=>{
+      const col=ICOL[t.toUpperCase()];
+      mc(id,{type:'line',data:mCD(fd(t),t.toUpperCase(),col),options:{...bOpts(),
+        onClick:auditClick(t,(lbl)=>({data:fd(t).filter(r=>r._ml===lbl),label:`${t.toUpperCase()} — ${lbl}`,ind:t}))}});
+    });
+    initResChart();
+  }
+  if(page==='op')initIndC('preferencial');
+  if(page==='fil')initFC('Cubatão');
+  if(page==='cmp')initCmpC();
+  if(page==='saz')initSazC();
+  if(page==='cpr')initCprC();
+  if(page==='mot')initMotC();
+  if(page==='dad')initDadC();
+}
+
+function initResChart(){
+  const cv=document.getElementById('cx-res');if(!cv)return;
+  const allM=[...new Set((S.data.resultados||[]).map(r=>r._ml))].sort(msort).filter(m=>{
+    const[mn,ya]=m.split('/');const mi=MES.indexOf(mn)+1;
+    if(S.f.ano!=='all'&&String(ya)!==String(S.f.ano))return false;
+    if(S.f.mes!=='all'&&String(mi)!==String(S.f.mes))return false;
+    return true;
+  });
+  if(!allM.length)return;
+  const mkD=ind=>({
+    label:ind,
+    data:allM.map(m=>{const r=S.data.resultados.find(x=>x._ind===ind&&x._ml===m);return r?r._pct:null}),
+    borderColor:ICOL[ind]||'#888',backgroundColor:(ICOL[ind]||'#888')+'18',
+    borderWidth:2.5,tension:.3,fill:false,pointRadius:5,
+    pointHoverRadius:7,spanGaps:true
+  });
+  mc('cx-res',{type:'line',
+    data:{labels:allM,datasets:['OTW','PREFERENCIAL','OTD','COMPROVEI'].map(mkD)},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:12,usePointStyle:true}},
+        tooltip:{callbacks:{label:ctx=>{const v=ctx.parsed.y;const i=ctx.dataIndex,ds=ctx.dataset.data;const prev=i>0?ds[i-1]:null;const diff=prev!==null&&v!==null?v-prev:null;return`${ctx.dataset.label}: ${v!==null?v.toFixed(1)+'%':'–'}${diff!==null?' ('+(diff>=0?'+':'')+diff.toFixed(1)+'pp)':''}`}}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:9.5},color:'#888',maxRotation:40}},
+        y:{min:70,max:100,grid:{color:'#f0f0f0'},ticks:{callback:v=>v+'%',font:{size:9.5},color:'#888'}}}}});
+}
+
+function initIndC(tipo){
+  const data=fd(tipo),col=ICOL[tipo.toUpperCase()]||'#1565c0';
+  mc(`cx-op-${tipo}`,{type:'line',data:mCD(data,tipo.toUpperCase(),col),options:{...bOpts(),onClick:auditClick(tipo,(lbl)=>({data:fd(tipo).filter(r=>r._ml===lbl),label:`${tipo.toUpperCase()} — ${lbl}`,ind:tipo}))}});
+  const fs=['Cubatão','Paulínia','Camaçari'];
+  mc(`cx-of-${tipo}`,{type:'doughnut',data:{labels:fs,datasets:[{data:fs.map(f=>data.filter(r=>r._filial===f).length),backgroundColor:Object.values(FCOL),borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},onClick:auditClick(tipo,(lbl)=>({data:fd(tipo).filter(r=>r._filial===lbl),label:`${tipo.toUpperCase()} — ${lbl}`,ind:tipo}))}});
+}
+function initFC(filial){
+  const fk=fKey(filial),col=FCOL[filial]||'#1565c0';
+  const data=fd('all').filter(r=>r._filial===filial);
+  mc(`cx-f-${fk}`,{type:'bar',data:mCD(data,filial,col),options:{...bOpts(),onClick:auditClick('all',(lbl)=>({data:fd('all').filter(r=>r._filial===filial&&r._ml===lbl),label:`${filial} — ${lbl}`,ind:'all'}))}});
+  const tipos=['PREFERENCIAL','OTW','OTD'];
+  mc(`cx-fi-${fk}`,{type:'bar',data:{labels:tipos,datasets:[{data:tipos.map(t=>data.filter(r=>r._tipo===t).length),backgroundColor:Object.values(ICOL).slice(0,3),borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}},onClick:auditClick('all',(lbl)=>({data:fd(lbl.toLowerCase()).filter(r=>r._filial===filial),label:`${filial} — ${lbl}`,ind:lbl.toLowerCase()}))}});
+}
+function initCmpC(){
+  const all=fd('all'),fs=['Cubatão','Paulínia','Camaçari'];
+  mc('cx-cf',{type:'bar',data:{labels:fs,datasets:[{data:fs.map(f=>all.filter(r=>r._filial===f).length),backgroundColor:Object.values(FCOL),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}},onClick:auditClick('all',(lbl)=>({data:fd('all').filter(r=>r._filial===lbl),label:`Filial: ${lbl}`,ind:'all'}))}});
+  const tipos=['PREFERENCIAL','OTW','OTD'];
+  mc('cx-ci',{type:'doughnut',data:{labels:tipos,datasets:[{data:tipos.map(t=>all.filter(r=>r._tipo===t).length),backgroundColor:Object.values(ICOL).slice(0,3),borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},onClick:auditClick('all',(lbl)=>({data:fd(lbl.toLowerCase()),label:`Indicador: ${lbl}`,ind:lbl.toLowerCase()}))}});
+  const allM=[...new Set(all.map(r=>r._ml))].sort(msort);
+  mc('cx-ce',{type:'line',data:{labels:allM,datasets:['preferencial','otw','otd'].map((t,i)=>{const d=fd(t),bm={};for(const r of d)bm[r._ml]=(bm[r._ml]||0)+1;return{label:t.toUpperCase(),data:allM.map(m=>bm[m]||0),borderColor:Object.values(ICOL)[i],borderWidth:2,tension:.3,fill:false,pointRadius:3}})},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10}}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+}
+function initSazC(){
+  const all=fd('all'),bm={};for(const r of all)bm[r._month]=(bm[r._month]||0)+1;
+  const vals=MES.map((_,i)=>bm[i+1]||0),maxV=Math.max(...vals,1);
+  mc('cx-sz',{type:'bar',data:{labels:MES,datasets:[{data:vals,backgroundColor:vals.map(v=>v>=maxV*.8?'#e5393588':v>=maxV*.5?'#fb8c0088':'#43a04788'),borderColor:vals.map(v=>v>=maxV*.8?'#e53935':v>=maxV*.5?'#fb8c00':'#43a047'),borderWidth:1.5,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+}
+function initCprC(){
+  const data=fcmp(),bm={};for(const r of data){if(!bm[r._ml])bm[r._ml]=0;bm[r._ml]+=r._erros}
+  const months=Object.keys(bm).sort(msort);
+  mc('cx-cm',{type:'bar',data:{labels:months,datasets:[{data:months.map(m=>bm[m]),backgroundColor:'#e5393555',borderColor:'#e53935',borderWidth:2,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+  const et={inicio_cerca:0,chegada_cerca:0,ocorrencia:0,intervalo:0};
+  for(const r of data)for(const[k,v]of Object.entries(r._ed||{}))et[k]=(et[k]||0)+(v||0);
+  mc('cx-ct',{type:'doughnut',data:{labels:['Início Cerca','Chegada Cerca','Ocorrência','Intervalo'],datasets:[{data:Object.values(et),backgroundColor:['#e53935','#fb8c00','#8e24aa','#1565c0'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}}}});
+}
+function initMotC(){
+  const data=fcmp(),mots={};
+  for(const r of data){const m=r._mot||'Não identificado';if(!mots[m])mots[m]={e:0,qs:[]};mots[m].e+=r._erros;mots[m].qs.push(r._qual)}
+  const top10=[...Object.entries(mots)].sort((a,b)=>b[1].e-a[1].e).slice(0,10);
+  mc('cx-me',{type:'bar',data:{labels:top10.map(([n])=>n.split(' ').slice(0,2).join(' ')),datasets:[{data:top10.map(([,d])=>d.e),backgroundColor:'#e5393566',borderColor:'#e53935',borderWidth:2,borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true},y:{grid:{display:false},ticks:{font:{size:9.5}}}}}});
+  const bm={};for(const r of data){if(!bm[r._ml])bm[r._ml]={s:0,c:0};bm[r._ml].s+=r._qual;bm[r._ml].c++}
+  const months=Object.keys(bm).sort(msort);
+  mc('cx-mq',{type:'line',data:{labels:months,datasets:[{data:months.map(m=>(bm[m].s/bm[m].c).toFixed(1)),borderColor:'#43a047',backgroundColor:'#43a04722',borderWidth:2,fill:true,tension:.3,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{min:0,max:10}}}});
+}
+function initDadC(){
+  const fs=['Cubatão','Paulínia','Camaçari'],all=fd('all');
+  mc('cx-df',{type:'pie',data:{labels:fs,datasets:[{data:fs.map(f=>all.filter(r=>r._filial===f).length),backgroundColor:Object.values(FCOL),borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},onClick:auditClick('all',(lbl)=>({data:fd('all').filter(r=>r._filial===lbl),label:`Filial: ${lbl}`,ind:'all'}))}});
+  const tipos=['PREFERENCIAL','OTW','OTD'];
+  mc('cx-di',{type:'doughnut',data:{labels:tipos,datasets:[{data:tipos.map(t=>all.filter(r=>r._tipo===t).length),backgroundColor:Object.values(ICOL).slice(0,3),borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},onClick:auditClick('all',(lbl)=>({data:fd(lbl.toLowerCase()),label:`Indicador: ${lbl}`,ind:lbl.toLowerCase()}))}});
+}
+
+// ===== DRAG & DROP =====
+const dz=document.getElementById('dz');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.background='#d0e8ff'});
+dz.addEventListener('dragleave',()=>{dz.style.background='#f8f9ff'});
+dz.addEventListener('drop',e=>{e.preventDefault();dz.style.background='#f8f9ff';const f=e.dataTransfer.files[0];if(f)handleFile({target:{files:[f]}})});
+</script>
+</body>
+</html>
